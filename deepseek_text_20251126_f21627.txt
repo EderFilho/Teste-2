@@ -1,0 +1,10 @@
+
+## 🚀 Deploy Manual
+
+1. **Clone o repositório**
+2. **Conecte no Railway**
+3. **Deploy automático**
+
+## 📄 Licença
+
+MIT License - Use livremente para seu negócio!

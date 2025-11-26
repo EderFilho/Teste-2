@@ -1,0 +1,8 @@
+[phases.setup]
+cmds = [
+  "apt-get update",
+  "apt-get install -y libsndfile1 ffmpeg"
+]
+
+[start]
+cmd = "gunicorn app:app --bind 0.0.0.0:$PORT --timeout 120"

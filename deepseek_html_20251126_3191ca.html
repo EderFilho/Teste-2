@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 AutoVinheta Cloud</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.2em;
+            font-weight: 300;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-zone {
+            border: 3px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        
+        .file-zone:hover {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+        
+        .file-zone.dragover {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: #64748b;
+        }
+        
+        .progress-container {
+            margin: 25px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--success) 0%, #34d399 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .status.processando { 
+            background: #fffbeb; 
+            color: var(--warning);
+            border: 1px solid #fed7aa;
+        }
+        
+        .status.concluido { 
+            background: #f0fdf4; 
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+        
+        .status.erro { 
+            background: #fef2f2; 
+            color: var(--error);
+            border: 1px solid #fecaca;
+        }
+        
+        .file-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 15px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .file-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: #f8fafc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .file-item.success {
+            background: #f0fdf4;
+            border-left: 4px solid var(--success);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 AutoVinheta Cloud</h1>
+            <p>Processamento profissional de músicas em nuvem</p>
+        </div>
+        
+        <div class="content">
+            <!-- Card 1: Vinheta -->
+            <div class="card">
+                <h3>🎤 1. Sua Vinheta</h3>
+                <div class="file-zone" id="vinhetaZone">
+                    <input type="file" id="vinhetaInput" class="file-input" accept="audio/*">
+                    <div style="font-size: 4em; margin-bottom: 15px;">🎤</div>
+                    <h4>Clique ou arraste sua vinheta aqui</h4>
+                    <p style="color: #64748b; margin-top: 10px;">Arquivo de áudio com sua marca vocal</p>
+                    <div id="vinhetaInfo"></div>
+                </div>
+            </div>
+            
+            <!-- Card 2: Músicas -->
+            <div class="card">
+                <h3>🎵 2. Músicas para Processar</h3>
+                <div class="file-zone" id="musicasZone">
+                    <input type="file" id="musicasInput" class="file-input" accept="audio/*" multiple>
+                    <div style="font-size: 4em; margin-bottom: 15px;">📁</div>
+                    <h4>Clique ou arraste suas músicas aqui</h4>
+                    <p style="color: #64748b; margin-top: 10px;">Selecione múltiplos arquivos de áudio</p>
+                    <div id="musicasInfo"></div>
+                </div>
+                
+                <div class="file-list" id="fileList"></div>
+            </div>
+            
+            <!-- Card 3: Configurações -->
+            <div class="card">
+                <h3>⚙️ 3. Configurações</h3>
+                <div style="margin: 20px 0;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">
+                        Volume da Vinheta: <span id="volumeValue">40%</span>
+                    </label>
+                    <input type="range" id="volumeSlider" min="10" max="100" value="40" 
+                           style="width: 100%; height: 8px; border-radius: 5px;">
+                </div>
+            </div>
+            
+            <!-- Card 4: Ações -->
+            <div class="card">
+                <h3>🚀 4. Processamento</h3>
+                <div style="text-align: center; margin: 20px 0;">
+                    <button id="processarBtn" class="btn">
+                        <span>🎵 Iniciar Processamento em Lote</span>
+                    </button>
+                    <button id="cancelarBtn" class="btn btn-secondary hidden" style="margin-left: 10px;">
+                        ❌ Cancelar
+                    </button>
+                </div>
+                
+                <div id="progressSection" class="hidden">
+                    <div class="progress-container">
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-number" id="progressPercent">0%</div>
+                                <div>Progresso</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="processedCount">0/0</div>
+                                <div>Arquivos Processados</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        
+                        <div id="status" class="status"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Card 5: Resultado -->
+            <div class="card hidden" id="resultCard">
+                <h3>✅ 5. Download</h3>
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">🎉</div>
+                    <h3 style="margin-bottom: 15px; color: var(--success);">Processamento Concluído!</h3>
+                    <p style="margin-bottom: 25px; color: #64748b;">
+                        Suas músicas foram processadas com sucesso e estão prontas para download.
+                    </p>
+                    <button id="downloadBtn" class="btn">
+                        📥 Baixar Todas as Músicas (ZIP)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos da interface
+        const vinhetaInput = document.getElementById('vinhetaInput');
+        const musicasInput = document.getElementById('musicasInput');
+        const vinhetaZone = document.getElementById('vinhetaZone');
+        const musicasZone = document.getElementById('musicasZone');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeValue = document.getElementById('volumeValue');
+        const processarBtn = document.getElementById('processarBtn');
+        const cancelarBtn = document.getElementById('cancelarBtn');
+        const progressSection = document.getElementById('progressSection');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const processedCount = document.getElementById('processedCount');
+        const statusDiv = document.getElementById('status');
+        const resultCard = document.getElementById('resultCard');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const fileList = document.getElementById('fileList');
+        
+        // Estado da aplicação
+        let state = {
+            vinheta: null,
+            musicas: [],
+            taskId: null,
+            processing: false
+        };
+        
+        // Configuração de Eventos
+        function setupEventListeners() {
+            // Vinheta
+            vinhetaZone.addEventListener('click', () => vinhetaInput.click());
+            vinhetaZone.addEventListener('dragover', handleDragOver);
+            vinhetaZone.addEventListener('drop', handleVinhetaDrop);
+            vinhetaInput.addEventListener('change', handleVinhetaSelect);
+            
+            // Músicas
+            musicasZone.addEventListener('click', () => musicasInput.click());
+            musicasZone.addEventListener('dragover', handleDragOver);
+            musicasZone.addEventListener('drop', handleMusicasDrop);
+            musicasInput.addEventListener('change', handleMusicasSelect);
+            
+            // Volume
+            volumeSlider.addEventListener('input', updateVolumeDisplay);
+            
+            // Botões
+            processarBtn.addEventListener('click', iniciarProcessamento);
+            cancelarBtn.addEventListener('click', cancelarProcessamento);
+            downloadBtn.addEventListener('click', downloadResultados);
+        }
+        
+        // Funções de Drag & Drop
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+        
+        function handleVinhetaDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleVinhetaFile(files[0]);
+            }
+        }
+        
+        function handleMusicasDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleMusicasFiles(files);
+        }
+        
+        function handleVinhetaSelect(e) {
+            if (e.target.files.length > 0) {
+                handleVinhetaFile(e.target.files[0]);
+            }
+        }
+        
+        function handleMusicasSelect(e) {
+            handleMusicasFiles(Array.from(e.target.files));
+        }
+        
+        function handleVinhetaFile(file) {
+            if (!file.type.startsWith('audio/')) {
+                alert('Por favor, selecione um arquivo de áudio válido!');
+                return;
+            }
+            
+            state.vinheta = file;
+            document.getElementById('vinhetaInfo').innerHTML = `
+                <div style="margin-top: 15px; padding: 15px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
+                    <strong>✅ Vinheta selecionada:</strong><br>
+                    ${file.name} (${formatFileSize(file.size)})
+                </div>
+            `;
+        }
+        
+        function handleMusicasFiles(files) {
+            const audioFiles = files.filter(file => file.type.startsWith('audio/'));
+            
+            if (audioFiles.length === 0) {
+                alert('Por favor, selecione arquivos de áudio válidos!');
+                return;
+            }
+            
+            state.musicas = audioFiles;
+            
+            // Atualizar display
+            document.getElementById('musicasInfo').innerHTML = `
+                <div style="margin-top: 15px; padding: 15px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #10b981;">
+                    <strong>✅ ${audioFiles.length} música(s) selecionada(s)</strong>
+                </div>
+            `;
+            
+            // Atualizar lista de arquivos
+            fileList.innerHTML = audioFiles.map(file => `
+                <div class="file-item">
+                    <span>🎵 ${file.name}</span>
+                    <small style="color: #64748b; margin-left: auto;">${formatFileSize(file.size)}</small>
+                </div>
+            `).join('');
+        }
+        
+        function updateVolumeDisplay() {
+            volumeValue.textContent = volumeSlider.value + '%';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Processamento
+        async function iniciarProcessamento() {
+            if (!state.vinheta) {
+                alert('Por favor, selecione uma vinheta!');
+                return;
+            }
+            
+            if (state.musicas.length === 0) {
+                alert('Por favor, selecione pelo menos uma música!');
+                return;
+            }
+            
+            state.processing = true;
+            updateUI();
+            
+            const formData = new FormData();
+            formData.append('vinheta', state.vinheta);
+            formData.append('volume', volumeSlider.value);
+            
+            state.musicas.forEach((file, index) => {
+                formData.append('musicas', file);
+            });
+            
+            try {
+                const response = await fetch('/processar', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    state.taskId = data.task_id;
+                    monitorarProgresso();
+                } else {
+                    throw new Error(data.error || 'Erro desconhecido');
+                }
+                
+            } catch (error) {
+                console.error('Erro:', error);
+                statusDiv.className = 'status erro';
+                statusDiv.textContent = 'Erro: ' + error.message;
+                state.processing = false;
+                updateUI();
+            }
+        }
+        
+        function cancelarProcessamento() {
+            if (state.taskId) {
+                fetch(`/cancelar/${state.taskId}`, { method: 'POST' });
+            }
+            state.processing = false;
+            updateUI();
+            statusDiv.className = 'status';
+            statusDiv.textContent = 'Processamento cancelado.';
+        }
+        
+        async function monitorarProgresso() {
+            const interval = setInterval(async () => {
+                if (!state.processing) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/status/${state.taskId}`);
+                    const data = await response.json();
+                    
+                    if (data.status === 'concluido') {
+                        clearInterval(interval);
+                        progressFill.style.width = '100%';
+                        progressPercent.textContent = '100%';
+                        processedCount.textContent = `${data.total}/${data.total}`;
+                        statusDiv.className = 'status concluido';
+                        statusDiv.textContent = 'Processamento concluído com sucesso!';
+                        resultCard.classList.remove('hidden');
+                        state.processing = false;
+                        updateUI();
+                        
+                    } else if (data.status === 'processando') {
+                        const progresso = data.progresso || 0;
+                        progressFill.style.width = progresso + '%';
+                        progressPercent.textContent = progresso + '%';
+                        processedCount.textContent = `${data.concluidos || 0}/${data.total || 0}`;
+                        statusDiv.className = 'status processando';
+                        statusDiv.textContent = `Processando... ${data.concluidos || 0} de ${data.total || 0} arquivos`;
+                        
+                    } else if (data.status === 'erro') {
+                        clearInterval(interval);
+                        statusDiv.className = 'status erro';
+                        statusDiv.textContent = 'Erro: ' + data.erro;
+                        state.processing = false;
+                        updateUI();
+                    } else if (data.status === 'cancelado') {
+                        clearInterval(interval);
+                        statusDiv.className = 'status';
+                        statusDiv.textContent = 'Processamento cancelado.';
+                        state.processing = false;
+                        updateUI();
+                    }
+                    
+                } catch (error) {
+                    console.error('Erro ao verificar status:', error);
+                }
+            }, 1500);
+        }
+        
+        function downloadResultados() {
+            if (state.taskId) {
+                window.location.href = `/download/${state.taskId}`;
+            }
+        }
+        
+        function updateUI() {
+            processarBtn.disabled = state.processing || !state.vinheta || state.musicas.length === 0;
+            processarBtn.innerHTML = state.processing ? 
+                '⏳ Processando...' : '🎵 Iniciar Processamento em Lote';
+            
+            cancelarBtn.classList.toggle('hidden', !state.processing);
+            progressSection.classList.toggle('hidden', !state.processing);
+            resultCard.classList.toggle('hidden', state.processing || !state.taskId);
+        }
+        
+        // Inicialização
+        setupEventListeners();
+        updateUI();
+        updateVolumeDisplay();
+    </script>
+</body>
+</html>
